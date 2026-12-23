@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Гимнастика и акробатика</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#050608 radial-gradient(110% 90% at 70% 15%,#172542,#0a0e17 45%,#050608 80%);color:#f4f7fb;font:500 16px/1.45 Manrope,-apple-system,'Helvetica Neue',sans-serif}
+canvas{position:fixed;inset:0;touch-action:none}
+#s{position:fixed;z-index:2;top:50%;left:5vw;transform:translateY(-50%);width:min(44vw,620px);max-height:calc(100% - 140px);overflow:auto}
+#s.r{left:auto;right:5vw}
+#s.c{left:50%;top:72%;transform:translate(-50%,-50%);width:min(92vw,960px);max-height:50%;text-align:center}
+small{color:#8fd3ff;font-size:14px}
+h1{font-size:clamp(28px,3.8vw,58px);font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:8px 0 18px;background:linear-gradient(105deg,#fff 40%,#9fb4cc 70%,#8fd3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.c h1{font-size:clamp(26px,3.6vw,52px)}
+ul{list-style:none;display:grid;gap:8px}
+li{padding:9px 15px;border-left:1px solid #8fd3ff66;background:linear-gradient(90deg,#ffffff10,#ffffff02);cursor:pointer;transition:background .3s,border-color .3s}
+li:hover,li.on{border-color:#a78bfa;background:#8fd3ff22}
+li b{display:block}li span{color:#aab6c8;font-size:14px}
+.g ul{grid-template-columns:1fr 1fr}
+.t li{margin-left:8px;position:relative}
+.t li:before{content:'';position:absolute;left:-5px;top:16px;width:9px;height:9px;border-radius:50%;background:#8fd3ff;box-shadow:0 0 14px #8fd3ff}
+.c ul{display:flex;flex-wrap:wrap;justify-content:center}
+.c li{border:1px solid #ffffff2a;border-radius:99px}
+nav{position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;align-items:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+button{min-width:42px;height:42px;border-radius:99px;border:1px solid #ffffff22;background:#ffffff0d;color:#fff;font:inherit;cursor:pointer;backdrop-filter:blur(10px)}
+#n{min-width:70px;text-align:center;color:#aab6c8}
+#p{position:fixed;z-index:4;top:0;left:0;height:3px;background:linear-gradient(90deg,#8fd3ff,#a78bfa);transition:width .6s}
+#m{position:fixed;inset:0;z-index:2;display:none;overflow:auto;padding:30px 24px 90px;background:#050608f5;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;align-content:start}
+#m.o{display:grid}
+#m button{height:auto;border-radius:12px;padding:12px;text-align:left}
+.nogl:after{content:'';position:fixed;right:12vw;top:22vh;width:38vmin;height:38vmin;border-radius:50%;border:1px solid #8fd3ff66;box-shadow:inset 0 0 80px #8fd3ff44,0 0 60px #a78bfa33}
+@media(max-aspect-ratio:1/1){#s,#s.r,#s.c{left:4vw;right:4vw;top:auto;bottom:74px;width:auto;transform:none;max-height:50%}h1,.c h1{font-size:26px}}
+body:before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(transparent 55%,#000b)}
+</style></head><body>
+<canvas id="c"></canvas><div id="p"></div><main id="s"></main>
+<nav><button data-a="p" aria-label="Назад">‹</button><span id="n"></span><button data-a="n" aria-label="Вперёд">›</button><button data-a="m" aria-label="Меню">☰</button><button data-a="f" aria-label="Полный экран">⛶</button><button data-a="l" aria-label="Загрузить 3D-модель спортсмена">＋3D</button><input id="f" type="file" accept=".glb" hidden></nav>
+<div id="m"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+<script>
+// Слайды: [раздел, заголовок, 3D-сцена, макет, пункты «название~описание»]
+const S=[
+['Интерактивная выставка движения','Гимнастика и акробатика','hero','c','Искусство движения|Сила тела|Совершенство контроля'],
+['Основы','Что такое гимнастика?','trio','l','Понятие~система упражнений, развивающих силу, гибкость и координацию|Значение~основа физической подготовки и олимпийский спорт|Направления~спортивное, оздоровительное, прикладное'],
+['Хронология: нажимайте на даты','История гимнастики','time','r t','Античность~в Древней Греции упражнения в гимнасиях были частью воспитания|1811~Фридрих Ян открывает гимнастическую площадку в Берлине|1813~Пер Хенрик Линг основывает институт гимнастики в Стокгольме|1881~создана будущая FIG, старейшая международная спортивная федерация|1896~гимнастика на первых современных Олимпийских играх'],
+['Основы','Что такое акробатика?','pair','l','Суть~прыжки, балансы, вращения и взаимодействие партнёров|Особенность~сложное управление телом, часто без снарядов|Отличие~партнёр сам становится опорой для партнёра'],
+['Хронология','История акробатики','time','r t','Древний мир~прыжки через быка на фресках Крита, акробаты в искусстве Египта|Китай~акробатическое искусство насчитывает более 2000 лет|1768~Филип Астлей создаёт современный цирк в Лондоне|1974~первый чемпионат мира по спортивной акробатике в Москве|1998~объединение с FIG'],
+['Галерея направлений','Основные виды гимнастики','gallery','l g','Спортивная~снаряды и вольные упражнения|Художественная~музыка и предметы|Аэробика~динамичные связки под музыку|Батут и дорожка~полёт и вращения|Эстетическая~групповые композиции (федерация IFAGG)|Для всех~массовая и оздоровительная'],
+['Дисциплины','Спортивная гимнастика','sport','r','Мужчины: 6 видов~вольные, конь, кольца, прыжок, брусья, перекладина|Женщины: 4 вида~прыжок, разновысокие брусья, бревно, вольные|Оценка~сложность плюс исполнение, минус штрафы'],
+['Упражнения с предметами','Художественная гимнастика','ribbon','l g','Лента~у взрослых не менее 6 м|Обруч~диаметр 80–90 см|Мяч~диаметр 18–20 см|Булавы~парный предмет|Скакалка~чаще в юниорских программах|Площадка~13 × 13 м'],
+['Дисциплины','Направления акробатики','groups','r','Парная~женские, мужские и смешанные пары|Групповая~женские тройки и мужские четвёрки|Индивидуальная~прыжки на акробатической дорожке (тамблинг)'],
+['Нажмите на название, потяните модель','Гимнастические снаряды','rings','l g','Кольца~высота 2,8 м|Перекладина~высота 2,8 м|Брусья~высота 2 м|Конь~высота 1,15 м|Опорный прыжок~стол 1,25–1,35 м|Бревно~длина 5 м, ширина 10 см'],
+['Техника','Базовые элементы','hand','r','Стойка на руках~тело вытянуто в вертикальную линию|Мост~гибкость плеч и позвоночника|Шпагат~подвижность тазобедренных суставов|Кувырки~группировка и перекат|Равновесия~удержание позы на малой опоре'],
+['Траектории в пространстве','Акробатические элементы','salto','l','Перевороты~вращение с опорой на руки|Сальто~полный оборот в воздухе без опоры|Пируэты~вращение вокруг продольной оси|Положения~группировка, согнувшись, прогнувшись|Комбинации~несколько элементов в одной связке'],
+['Наука о движении','Биомеханика тела','bio','r','Мышцы и суставы~создают усилие и меняют позу|Центр масс~у стоящего человека находится в области таза|Инерция~группировка уменьшает момент инерции, и вращение ускоряется|Полёт~центр масс движется по параболе'],
+['Шесть качеств','Физические качества спортсмена','gallery','l g','Сила~удерживать и поднимать своё тело|Гибкость~большая амплитуда|Координация~точная связка движений|Скорость~мощный разбег и толчок|Выносливость~качество до конца программы|Равновесие~контроль опоры'],
+['Управление телом','Координация и баланс','beam','r','Вестибулярный аппарат~чувствует наклоны и ускорения|Зрение~даёт ориентиры в пространстве|Проприоцепция~сообщает о положении суставов и мышц|Правило баланса~в статике проекция центра масс остаётся внутри опоры'],
+['Подготовка','Тренировочный процесс','steps','l t','Разминка~разогрев мышц и суставов|Базовые элементы~стойки, перекаты, равновесия|Усложнение~от простого к сложному, по частям|Восстановление~заминка, сон, дни отдыха'],
+['Прежде всего','Безопасность','safe','r','Техника~правильный навык раньше сложности|Тренер~новые элементы только под присмотром|Страховка~руки тренера и лонжа|Покрытие~исправные маты и снаряды'],
+['Инвентарь','Профессиональное оборудование','equip','l g','Маты~смягчают приземление|Помост~пружинит при толчке|Мостик~помогает отталкиваться|Лонжа~страховочный пояс с тросами|Поролоновая яма~для разучивания|Магнезия и накладки~надёжный хват'],
+['Легенды','Известные гимнасты','medal','r g','Лариса Латынина~18 олимпийских медалей, 9 золотых (1956–1964)|Николай Андрианов~15 олимпийских медалей (1972–1980)|Надя Команечи~первая оценка 10,0 на Олимпиаде, 1976|Виталий Щербо~6 золотых в Барселоне, 1992|Кохэй Утимура~олимпийский чемпион в многоборье 2012 и 2016|Симона Байлз~11 олимпийских медалей, 7 золотых (2016–2024)'],
+['Люди и эпохи','Известные акробаты','trap','l','Жюль Леотар~в 1859 г. представил в Париже полёт на трапеции|Шарль Блонден~в 1859 г. прошёл по канату над Ниагарой|Spelbound~британские акробаты, победители шоу Britain’s Got Talent 2010|Новое поколение~в 2018 г. акробатика вошла в программу юношеской Олимпиады'],
+['Олимпийская история','Гимнастика на Олимпийских играх','olymp','r t','1896~гимнастика в программе первых Игр|1928~женское командное первенство в Амстердаме|1952~женщины впервые разыгрывают личные награды|1984~художественная гимнастика|2000~прыжки на батуте'],
+['Технологии','Наука и технологии','tech','l','Захват движения~3D-модель тела по данным камер и датчиков|Скоростное видео~разбор техники по кадрам|Силовые платформы~измеряют отталкивание и приземление|Судейство~с 2019 г. FIG применяет 3D-систему поддержки судей'],
+['Здоровье','Польза гимнастики','health','r g','Тело~сила и гибкость|Осанка~крепкий мышечный корсет|Координация~уверенные движения|Навыки~группироваться и безопаснее падать|Характер~дисциплина и терпение|Самочувствие~регулярная активность полезна'],
+['Что может измениться','Будущее гимнастики и акробатики','future','l','ИИ-аналитика~разбор движений без меток на теле|Виртуальная реальность~мысленная репетиция элементов|Новые материалы~более безопасные снаряды и маты|Персонализация~нагрузка по данным спортсмена'],
+['Финал','Гимнастика и акробатика — искусство движения, сила тела и совершенство контроля','finale','c','Спасибо за внимание!']
+];
+const $=q=>document.querySelector(q),V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+const std=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o));
+let i=0,R,sc,cam,G,U,dust,dx=0,mt,bd,bl,vi,dk,wd,gd,wr,gh;
+try{
+R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(38,1,.1,100);cam.position.set(0,.6,8);cam.lookAt(0,0,0);
+// окружение для отражений
+const e=new THREE.Scene();e.background=new THREE.Color(0x0a0e17);
+[[0xffffff,0,6,0],[0x8fd3ff,-6,1,2],[0xa78bfa,6,0,-3],[0x8899bb,0,2,7]].forEach(([c,x,y,z])=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(5,3),new THREE.MeshBasicMaterial({color:c,side:2}));p.position.set(x,y,z);p.lookAt(0,0,0);e.add(p)});
+sc.environment=new THREE.PMREMGenerator(R).fromScene(e,.04).texture;
+const l=new THREE.DirectionalLight(0xffffff,1.3);l.position.set(3,6,4);l.castShadow=true;l.shadow.mapSize.set(1024,1024);sc.add(l,new THREE.HemisphereLight(0x8fd3ff,0x050608,.35));
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.4}));fl.rotation.x=-Math.PI/2;fl.position.y=-1.5;fl.receiveShadow=true;sc.add(fl);
+const gr=new THREE.GridHelper(30,40,0x1d3557,0x101a2c);gr.position.y=-1.51;sc.add(gr);
+const pg=new THREE.BufferGeometry(),a=[];for(let k=0;k<600;k++)a.push((Math.random()-.5)*20,(Math.random()-.5)*10,(Math.random()-.5)*14);
+pg.setAttribute('position',new THREE.Float32BufferAttribute(a,3));dust=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8fd3ff,size:.025,transparent:true,opacity:.6}));sc.add(dust);
+mt=std(0xc9d2dc,1,.22);bd=std(0xdbe6f5,.6,.3);bl=std(0x8fd3ff,.2,.3,{emissive:0x14537f});vi=std(0xa78bfa,.3,.3,{emissive:0x3b1f8f});dk=std(0x1a2947,.2,.75);wd=std(0xb98a55,0,.45);gd=std(0xe6c36a,1,.25);
+wr=new THREE.MeshBasicMaterial({color:0x8fd3ff,wireframe:true,transparent:true,opacity:.25});gh=std(0x8fd3ff,0,1,{transparent:true,opacity:.18});
+}catch(e){R=null;document.body.className='nogl'}
+
+// строительные блоки
+function add(g,m,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;G.add(o);return o}
+const ball=(p,r,m)=>add(new THREE.SphereGeometry(r,20,14),m,p.x,p.y,p.z);
+function rod(a,b,r,m){const d=b.clone().sub(a),o=add(new THREE.CylinderGeometry(r,r,d.length(),14),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1),d.normalize());return o}
+const box=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z);
+const ring=(r,w,m,x,y,z)=>add(new THREE.TorusGeometry(r,w,12,64),m,x,y,z);
+const tube=(p,r,m)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),160,r,8),m);
+const group=fn=>{const o=G,g=new THREE.Group();G=g;fn();G=o;o.add(g);return g};
+// текстуры и материалы
+function tex(a,b,n,len){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=a;g.fillRect(0,0,256,256);g.strokeStyle=b;for(let k=0;k<n;k++){const x=Math.random()*256,y=Math.random()*256;g.globalAlpha=Math.random()*.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+len,y+Math.random()*3-1.5);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t}
+const surf=(t,r)=>std(0xffffff,0,r,{map:t,bumpMap:t,bumpScale:.012});
+let sd,lt,wb,mm;
+if(R){wd=surf(tex('#bd8a57','#4e2c13',700,140),.42);sd=surf(tex('#c7a27b','#6e4d31',5000,2),.95);lt=surf(tex('#74503a','#24140b',4000,4),.55);wb=surf(tex('#2b3347','#aab6cd',900,7),.8);mm=surf(tex('#1c3566','#7d9ad6',5000,2),.9)}
+// снаряды
+const cyl=(a,b,h,m,x,y,z)=>add(new THREE.CylinderGeometry(a,b,h,32),m,x,y,z);
+const foot=(x,z=0)=>cyl(.1,.13,.05,dk,x,-1.47,z);
+const AP=[
+()=>{[-.4,.4].forEach(x=>{rod(V(x,2.4),V(x,1.35),.007,mt);box(.07,.75,.018,wb,x,.98,0);ring(.045,.012,mt,x,.62);ring(.2,.032,wd,x,.38)});rod(V(-1.5,2.4),V(1.5,2.4),.055,mt);[-1,1].forEach(d=>{rod(V(1.5*d,-1.5),V(1.5*d,2.4),.055,mt);rod(V(1.5*d,2.3),V(2.3*d,-1.5),.007,mt);foot(1.5*d);foot(2.3*d)})},
+()=>{rod(V(-1.5,1.9),V(1.5,1.9),.022,mt);[-1,1].forEach(d=>{rod(V(1.5*d,-1.5),V(1.5*d,1.9),.055,mt);ball(V(1.5*d,1.9),.07,mt);foot(1.5*d);[-.9,.9].forEach(z=>{rod(V(1.5*d,1.8),V(2.2*d,-1.5,z),.006,mt);foot(2.2*d,z)})})},
+()=>{[-.3,.3].forEach(z=>{rod(V(-1.75,.3,z),V(1.75,.3,z),.055,wd);[-1,1].forEach(d=>{rod(V(d,-1.45,z*2),V(d,-.5,z*1.6),.075,dk);rod(V(d,-.5,z*1.6),V(d,.27,z),.042,mt);ball(V(d,.24,z),.06,mt)})});[-1,1].forEach(d=>box(.16,.07,1.5,dk,d,-1.46,0));box(2,.05,.1,dk,0,-1.46,0)},
+()=>{rod(V(-1,-.4),V(1,-.4),.27,lt);[-1,1].forEach(d=>{ball(V(d,-.4),.27,lt);rod(V(.6*d,-1.45),V(.6*d,-.6),.08,mt);box(.2,.07,1.2,dk,.6*d,-1.46,0)});[-.25,.25].forEach(x=>tube([V(x,-.16,-.17),V(x,.02,-.15),V(x,.06),V(x,.02,.15),V(x,-.16,.17)],.032,wd))},
+()=>{const a=new THREE.Shape();a.moveTo(-.65,-.45);a.lineTo(.2,-.45);a.absarc(.2,0,.45,-1.57,1.57,false);a.lineTo(-.65,.45);add(new THREE.ExtrudeGeometry(a,{depth:.14,bevelSize:.05,bevelThickness:.05,bevelSegments:4}),sd,.4,-.25).rotation.x=-1.57;cyl(.17,.24,1.1,mt,.4,-.85);box(1.1,.08,1,dk,.4,-1.44,0);
+const b=new THREE.Shape();b.moveTo(0,0);b.lineTo(1.1,0);b.lineTo(1.1,.24);b.quadraticCurveTo(.6,.05,0,.04);add(new THREE.ExtrudeGeometry(b,{depth:.7,bevelEnabled:false}),wd,-1.7,-1.5,-.35);box(.9,.28,1.3,mm,1.8,-1.36,0)},
+()=>{box(3.6,.17,.13,sd,0,-.3,0);[-1.4,1.4].forEach(x=>{box(.22,.06,.2,mt,x,-.415,0);[-.45,.45].forEach(z=>rod(V(x,-.42),V(x,-1.46,z),.042,mt));box(.1,.06,1.15,dk,x,-1.47,0)})}];
+function rib(x,y){const g=new THREE.PlaneGeometry(1,1,150,1);add(g,std(0xa78bfa,.35,.28,{emissive:0x3b1f8f,side:2}));rod(V(x-.45,y-.4),V(x,y),.018,mt);
+const f=t=>{const a=g.attributes.position;for(let k=0;k<302;k++){const u=k%151/150,q=u*14-t*4;a.setXYZ(k,x+u*2.6,y+Math.sin(q)*u*.8+(k>150?.13:0),Math.cos(q)*u*.8)}a.needsUpdate=true;g.computeVertexNormals()};f(0);return f}
+const helix=(p,m,r)=>tube([...Array(50)].map((_,k)=>V(Math.cos(k*.35+p)*r,k*.055-1.3,Math.sin(k*.35+p)*r)),.025,m);
+// сцены
+const SC={
+hero(){AP[0]();const a=ring(2,.012,bl,0,.4),b=ring(2.4,.008,vi,0,.4);U=t=>{a.rotation.set(1.3,t*.3,0);b.rotation.set(t*.25,.6,0)}},
+trio(){[[-1.7,AP[3]],[0,AP[1]],[1.7,()=>{ring(.9,.05,vi,0,-.5);ball(V(0,-1.1),.4,bl)}]].forEach(([x,f])=>{const g=group(f);g.scale.setScalar(.4);g.position.set(x,-.79,0);cyl(.75,.8,.1,mt,x,-1.44)})},
+time(){const p=[0,1,2,3,4].map(k=>V((k-2)*.85,Math.sin(k*1.5)*.7,Math.cos(k*1.5)*.6));tube(p,.015,mt);const n=p.map((v,k)=>ball(v,.17,k%2?vi:bl));U=t=>n.forEach((o,k)=>o.scale.setScalar(1+.25*Math.sin(t*2-k)))},
+pair(){helix(0,bl,.7);helix(3.14,vi,.7)},
+gallery(){const o=[new THREE.TorusGeometry(.35,.07,14,48),new THREE.TorusKnotGeometry(.25,.08,90,12),new THREE.SphereGeometry(.34,32,24),new THREE.IcosahedronGeometry(.4),new THREE.OctahedronGeometry(.45),new THREE.TorusGeometry(.4,.025,10,64)].map((g,k)=>add(g,[wd,vi,bl,mt,bl,mt][k],Math.cos(k*1.047)*1.6,Math.sin(k*1.047)*1.2));U=t=>o.forEach((m,k)=>m.rotation.set(t*.5+k,t*.7,0))},
+sport(){AP[2]()},
+ribbon(){U=rib(-1.3,0);ring(.55,.025,bl,-1.7,-.9);ball(V(1.2,-1.22),.27,bl);[0,.3].forEach(x=>{rod(V(.3+x,-1.45),V(.45+x,-.8),.045,mt);ball(V(.45+x,-.8),.08,vi)});tube([V(-1.4,-1.45,.7),V(-.7,-1.3,1),V(-.2,-1.47,.6),V(.5,-1.45,1)],.02,wd)},
+groups(){[[-1.8,[[0,0],[0,1]]],[0,[[-.45,0],[.45,0],[0,.9]]],[1.8,[[-.5,0],[.5,0],[0,.6],[0,1.35]]]].forEach(([x,p])=>{const q=p.map(([a,b])=>V(x+a,b-.8));q.forEach((v,k)=>{ball(v,.15,k==q.length-1?vi:bl);q.slice(k+1).forEach(w=>rod(v,w,.012,mt))})})},
+rings(k=0){AP[k]()},
+hand(){box(3,.1,1.6,mm,0,-1.45,0);rod(V(0,-1.4),V(0,1.5),.01,bl);[-1.38,-.45,.35,1.45].forEach(y=>ring(.22,.012,vi,0,y).rotation.x=1.57)},
+salto(){const f=u=>V(4*u-2,9.6*u*(1-u)-1);tube([...Array(11)].map((_,k)=>f(k/10)),.012,vi);
+const mark=(u,m)=>{const g=group(()=>{rod(V(0,-.35),V(0,.3),.025,m);cyl(0,.09,.18,m,0,.38);ring(.38,.008,m)});g.position.copy(f(u));g.rotation.z=-u*6.283;return g};
+[.1,.35,.65,.9].forEach(u=>mark(u,gh));const o=mark(0,bl);U=t=>{const u=t*.35%1;o.position.copy(f(u));o.rotation.z=-u*6.283}},
+bio(){const[a,b]=[[-1.4,.45],[.9,1.15]].map(([x,r])=>{const g=group(()=>{rod(V(-r,0),V(r,0),.022,mt);[-r,r].forEach(d=>ball(V(d,0),.17,bl));ball(V(0,0),.07,vi);ring(r,.006,vi)});g.position.set(x,.2,0);return g});U=t=>{a.rotation.z=-t*6.5;b.rotation.z=-t}},
+beam(){AP[5]();const l=rod(V(0,.7),V(0,-.21),.01,vi),c=ball(V(0,.7),.1,vi);U=t=>c.position.x=l.position.x=Math.sin(t*2)*.05},
+steps(){[0,1,2,3].forEach(k=>{const h=.3+k*.45,x=k*.9-1.35;box(.8,h,1,k%2?dk:mm,x,h/2-1.5);ball(V(x,h-1.3),.14,k%2?vi:bl)})},
+safe(){box(3.4,.4,1.8,mm,0,-1.3,0);ring(.35,.07,wb,0,.3).rotation.x=1.57;[-1,1].forEach(d=>{rod(V(2*d,-1.5),V(2*d,2),.06,mt);rod(V(2*d,2),V(.35*d,.3),.01,bl)})},
+equip(){AP[4]();[0,1,2].forEach(k=>box(1.5-k*.15,.18,.9,k%2?wb:mm,-.6,k*.2-1.4,1.2))},
+medal(){[[-1.1,.6,mt],[0,1,gd],[1.1,.4,wd]].forEach(([x,h,m])=>{box(1,h,.9,dk,x,h/2-1.5);add(new THREE.CylinderGeometry(.3,.3,.07,48),m,x,h-.85).rotation.x=1.57;ring(.34,.025,m,x,h-.85)})},
+trap(){const o=group(()=>{[-.5,.5].forEach(x=>rod(V(x,0),V(x,-2.2),.012,wb));rod(V(-.65,-2.2),V(.65,-2.2),.045,wd)});o.position.y=2.6;U=t=>o.rotation.z=Math.sin(t*1.6)*.45},
+olymp(){add(new THREE.CylinderGeometry(.42,.14,1.7,32),mt,0,-.65);ring(.43,.04,gd,0,.2).rotation.x=1.57;
+const c=[[0xff7a2f,.36,1.1],[0xffd27a,.22,.8]].map(([col,r,h])=>add(new THREE.ConeGeometry(r,h,24),std(col,0,.4,{emissive:col,transparent:true,opacity:.75}),0,.22+h/2));
+U=t=>c.forEach((m,k)=>m.scale.set(1+.1*Math.sin(t*9+k),1+.18*Math.sin(t*7+k*2),1))},
+tech(){AP[3]();for(let k=0;k<70;k++)ball(V(Math.cos(k*.27)*1.5,Math.sin(k*.54)*.5+.6,Math.sin(k*.27)*.8),.022,bl);const a=add(new THREE.PlaneGeometry(3.6,1.8),std(0x8fd3ff,0,1,{emissive:0x1d6fa8,transparent:true,opacity:.2,side:2}));a.rotation.x=1.57;U=t=>a.position.y=.1+Math.sin(t*1.4)},
+health(){helix(0,bl,1.2);helix(2.1,vi,1.2);helix(4.2,mt,1.2)},
+future(){helix(0,bl,.6);const o=add(new THREE.IcosahedronGeometry(1.8,1),wr);o.castShadow=false;U=t=>o.rotation.set(t*.15,t*.2,0)},
+finale(){U=rib(-1.5,-.2);group(AP[0]).position.z=-1.4;group(AP[5]).position.z=.6;ring(2.7,.01,bl).rotation.x=1.35}};
+// 3D-спортсмены (GLB): кнопка «＋3D», перетаскивание или список MODELS (когда страница на сайте)
+const MODELS={/* 0:'models/hero.glb' */},H={};
+let L3;
+if(R&&THREE.GLTFLoader){L3=new THREE.GLTFLoader();if(THREE.DRACOLoader){const d=new THREE.DRACOLoader();d.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/');L3.setDRACOLoader(d)}}
+function put(g,k){const o=g.scene,b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0)),n=2.5/(b.max.y-b.min.y||1);o.scale.multiplyScalar(n);o.position.set(-c.x*n,-1.5-b.min.y*n,.9-c.z*n);o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});const x=new THREE.AnimationMixer(o);if(g.animations[0])x.clipAction(g.animations[0]).play();H[k]={o,x};if(k==i)build()}
+function load(f){if(!f||!L3)return;const k=i;f.arrayBuffer().then(b=>L3.parse(b,'',g=>put(g,k),()=>$('#n').textContent='Ошибка GLB'))}
+$('#f').onchange=e=>load(e.target.files[0]);ondragover=e=>e.preventDefault();ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};
+
+function fit(){if(!R)return;const a=innerWidth/innerHeight,f=S[i][3][0],x=Math.min(2.3,1.3*a);R.setSize(innerWidth,innerHeight);cam.aspect=a;cam.updateProjectionMatrix();if(!G)return;
+if(a<1){G.position.set(0,1.2,0);G.scale.setScalar(Math.min(.7,a))}else{G.position.set(f=='l'?x:f=='r'?-x:0,f=='c'?.9:0,0);G.scale.setScalar(f=='c'?.72:Math.min(1,a*.65))}}
+function build(k){if(!R)return;if(G){Object.values(H).forEach(h=>h.o.parent&&h.o.parent.remove(h.o));sc.remove(G);G.traverse(o=>o.geometry&&o.geometry.dispose())}G=new THREE.Group();sc.add(G);U=null;dx=0;SC[S[i][2]](k);if(H[i])G.add(H[i].o);fit()}
+function go(n){i=Math.max(0,Math.min(24,n));const[k,h,,f,t]=S[i],s=$('#s');s.className=f;s.scrollTop=0;
+s.innerHTML=`<small>${k}</small><h1>${h}</h1><ul>${t.split('|').map(x=>{const[a,b='']=x.split('~');return`<li><b>${a}</b><span>${b}</span></li>`}).join('')}</ul>`;
+const L=s.querySelectorAll('li');L.forEach((l,j)=>l.onclick=()=>{L.forEach(x=>x.classList.toggle('on',x==l));if(S[i][2]=='rings')build(j)});
+$('#p').style.width=(i+1)*4+'%';$('#n').textContent=i+1+' / 25';$('#m').classList.remove('o');build();const q=i;if(L3&&MODELS[q]&&!H[q])L3.load(MODELS[q],g=>put(g,q));
+if(window.gsap){gsap.fromTo('#s>small,#s>h1,#s li',{opacity:0,y:26},{opacity:1,y:0,duration:.7,stagger:.07,ease:'power3.out',clearProps:'all'});if(R)gsap.fromTo(cam.position,{x:(i%3-1)*3,y:i%2?2.4:-.3,z:11.5},{x:0,y:.6,z:8,duration:2.8,ease:'expo.out',overwrite:true,onUpdate:()=>cam.lookAt(0,0,0)})}}
+
+$('#m').innerHTML=S.map((s,k)=>`<button data-g="${k}">${k+1}. ${s[1]}</button>`).join('');
+const act={l:()=>$('#f').click(),p:()=>go(i-1),n:()=>go(i+1),m:()=>$('#m').classList.toggle('o'),f:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.g?go(+b.dataset.g):act[b.dataset.a]()};
+onkeydown=e=>{const k={ArrowRight:'n',ArrowDown:'n',PageDown:'n',Space:'n',ArrowLeft:'p',ArrowUp:'p',PageUp:'p',KeyM:'m',KeyF:'f'}[e.code];
+if(e.code=='Home')go(0);else if(e.code=='End')go(24);else if(e.code=='Escape')$('#m').classList.remove('o');else if(k){e.preventDefault();act[k]()}};
+let sx,sy,st,px,dn;
+ontouchstart=e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;st=Date.now()};
+ontouchend=e=>{const p=e.changedTouches[0],x=p.clientX-sx;if(Math.abs(x)>70&&Math.abs(x)>2*Math.abs(p.clientY-sy)&&Date.now()-st<400)go(i+(x<0?1:-1))};
+const C=$('#c');C.onpointerdown=e=>{dn=1;px=e.clientX;C.setPointerCapture(e.pointerId)};
+C.onpointermove=e=>{if(dn){dx+=(e.clientX-px)*.008;px=e.clientX}};C.onpointerup=C.onpointercancel=()=>dn=0;
+let last=0;function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(H[i])H[i].x.update(Math.min(.05,t-last));last=t;if(G)G.rotation.y=dx+Math.sin(t*.35)*.35;if(U)U(t);dust.rotation.y=t*.015;R.render(sc,cam)}
+onresize=fit;go(0);if(R)requestAnimationFrame(loop);
+</script></body></html>
